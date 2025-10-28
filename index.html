@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gaussian Surfaces | Harvard-Westlake Educational Resources</title>
+
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="hw-topnav">
+      <div class="container container--wide hw-topnav__inner">
+        <a class="hw-brand" href="https://learnhw.web.app/">Harvard‑Westlake</a>
+        <nav class="hw-nav">
+          <a class="hw-nav__link" href="https://learnhw.web.app/">Home</a>
+          <a class="hw-nav__link active" href="https://learnhw.web.app/admin">Style Guide</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="container styleguide">
+        <h1 class="h2">Gaussian Surfaces — Electric Field via Gauss's Law</h1>
+
+        <section class="panel">
+          <h2 class="h5 eyebrow">Background</h2>
+          <p class="muted">Gauss's Law relates the net electric flux through a closed surface to the charge enclosed.</p>
+          <p>
+            For highly symmetric charge distributions, we can select a convenient Gaussian surface to compute the electric field efficiently.
+          </p>
+          <div class="formula">
+            <code>Φ = Q_enclosed / ε₀</code>
+          </div>
+          <ul class="bullets">
+            <li><strong>Sphere (conductor):</strong> <code>E(r) = 0</code> for <code>r &lt; R</code>, <code>E(r) = kQ/r²</code> for <code>r ≥ R</code>.</li>
+            <li><strong>Infinite line charge:</strong> <code>E(r) = 0</code> for <code>r &lt; a</code> (inside), <code>E(r) = λ/(2π ε₀ r)</code> for <code>r ≥ a</code> (outside).</li>
+            <li><strong>Note:</strong> The charged rod is infinite; we use a finite Gaussian cylinder of length L to calculate the enclosed charge.</li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2 class="h5 eyebrow">Charged Sphere Visualization</h2>
+          <p class="muted">Adjust parameters and observe the Gaussian sphere for r &lt; R and r &gt; R.</p>
+
+          <div class="grid-3">
+            <div class="card viewer-card">
+              <div class="viewer" id="sphereCanvas"></div>
+              <button id="resetSphereView" class="reset-btn" title="Reset camera view">↺ Reset View</button>
+              <div class="controls-hint">🎮 WASD/QE to move • Mouse to rotate/pan • Scroll to zoom</div>
+            </div>
+
+            <div class="card controls-card">
+              <h3>Sphere Controls</h3>
+              <div class="control-group">
+                <label for="sphereCharge">Charge Q (nC): <span id="sphereChargeVal">2.0</span></label>
+                <input id="sphereCharge" type="range" min="-10" max="10" step="0.1" value="2" class="sphere-control" />
+              </div>
+              <div class="control-group">
+                <label for="sphereRadius">Sphere Radius R (cm): <span id="sphereRadiusVal">5.0</span></label>
+                <input id="sphereRadius" type="range" min="1" max="10" step="0.1" value="5" class="sphere-control" />
+              </div>
+              <div class="control-group">
+                <label for="sphereGaussian">Gaussian Radius r (cm): <span id="sphereGaussianVal">8.0</span></label>
+                <input id="sphereGaussian" type="range" min="0.5" max="20" step="0.1" value="8" class="sphere-control" />
+              </div>
+              
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sphereConductor" class="sphere-control" checked />
+                  <span>Conductor (E=0 inside)</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sphereShowField" class="sphere-control" />
+                  <span>Show E-field vectors</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sphereShowDA" class="sphere-control" />
+                  <span>Show dA vectors</span>
+                </label>
+              </div>
+              
+              <div class="readout">
+                <div><span class="label">E(r) at Gaussian surface:</span> <span id="sphereEVal" class="value">—</span></div>
+              </div>
+              <p class="help-text">Positive Q renders red; negative Q renders blue. Gaussian surface color: green (inside) or cyan (outside).</p>
+            </div>
+
+            <div class="card chart-card">
+              <h3>Sphere: E(r) vs Distance</h3>
+              <canvas id="sphereChart" height="260"></canvas>
+              <p class="help-text">Logarithmic plot showing 1/r² behavior outside the sphere.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="h5 eyebrow">Infinite Line Charge Visualization</h2>
+          <p class="muted">The charged rod (shown in color) represents an infinite line charge. The Gaussian cylinder (semi-transparent) has adjustable length L.</p>
+
+          <div class="grid-3">
+            <div class="card viewer-card">
+              <div class="viewer" id="cylinderCanvas"></div>
+              <button id="resetCylinderView" class="reset-btn" title="Reset camera view">↺ Reset View</button>
+              <div class="controls-hint">🎮 WASD/QE to move • Mouse to rotate/pan • Scroll to zoom</div>
+            </div>
+
+            <div class="card controls-card">
+              <h3>Line Charge Controls</h3>
+              <div class="control-group">
+                <label for="cylinderLambda">Linear Charge Density λ (nC/m): <span id="cylinderLambdaVal">5.0</span></label>
+                <input id="cylinderLambda" type="range" min="-20" max="20" step="0.1" value="5" class="cylinder-control" />
+              </div>
+              <div class="control-group">
+                <label for="cylinderRadius">Rod Radius a (cm): <span id="cylinderRadiusVal">3.0</span></label>
+                <input id="cylinderRadius" type="range" min="1" max="10" step="0.1" value="3" class="cylinder-control" />
+              </div>
+              <div class="control-group">
+                <label for="cylinderGaussian">Gaussian Radius r (cm): <span id="cylinderGaussianVal">6.0</span></label>
+                <input id="cylinderGaussian" type="range" min="0.5" max="30" step="0.1" value="6" class="cylinder-control" />
+              </div>
+              <div class="control-group">
+                <label for="cylinderLength">Gaussian Length L (m): <span id="cylinderLengthVal">1.0</span></label>
+                <input id="cylinderLength" type="range" min="0.2" max="3" step="0.1" value="1" class="cylinder-control" />
+              </div>
+              
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="cylinderConductor" class="cylinder-control" checked />
+                  <span>Conductor (E=0 inside)</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="cylinderShowField" class="cylinder-control" />
+                  <span>Show E-field vectors</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="cylinderShowDA" class="cylinder-control" />
+                  <span>Show dA vectors</span>
+                </label>
+              </div>
+              
+              <div class="readout">
+                <div><span class="label">E(r) at Gaussian surface:</span> <span id="cylinderEVal" class="value">—</span></div>
+              </div>
+              <p class="help-text">The long rod represents an infinite line charge. The shorter cylinder is the finite Gaussian surface.</p>
+            </div>
+
+            <div class="card chart-card">
+              <h3>Cylinder: E(r) vs Distance</h3>
+              <canvas id="cylinderChart" height="260"></canvas>
+              <p class="help-text">Logarithmic plot showing 1/r behavior outside the line charge.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="h5 eyebrow">Key Observations</h2>
+          <ul class="bullets">
+            <li>For the sphere, <code>E ∝ 1/r²</code> outside. Doubling <code>r</code> reduces <code>E</code> by a factor of 4.</li>
+            <li>For the cylinder, <code>E ∝ 1/r</code> outside. Doubling <code>r</code> halves <code>E</code>.</li>
+            <li>Crossing from inside to outside the charged object sets <code>E</code> from zero to non-zero (for conductors).</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="hw-footer">
+      <div class="container container--wide">
+        <div class="muted">© Harvard‑Westlake · Educational Widget</div>
+      </div>
+    </footer>
+  </body>
+</html>
