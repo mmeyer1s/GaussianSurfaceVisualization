@@ -72,24 +72,24 @@
                 </label>
                 <label class="checkbox-label">
                   <input type="checkbox" id="sphereShowField" class="sphere-control" />
-                  <span>Show E-field vectors</span>
+                  <span>Show E-field vectors (from charge)</span>
                 </label>
                 <label class="checkbox-label">
                   <input type="checkbox" id="sphereShowDA" class="sphere-control" />
-                  <span>Show dA vectors</span>
+                  <span>Show dA vectors (on Gaussian)</span>
                 </label>
               </div>
               
               <div class="readout">
                 <div><span class="label">E(r) at Gaussian surface:</span> <span id="sphereEVal" class="value">—</span></div>
               </div>
-              <p class="help-text">Positive Q renders red; negative Q renders blue. Gaussian surface color: green (inside) or cyan (outside).</p>
+              <p class="help-text">Positive Q renders red; negative Q renders blue. Orange E-field vectors originate from the charged sphere. Green dA vectors (area elements) point outward from the Gaussian surface.</p>
             </div>
 
             <div class="card chart-card">
               <h3>Sphere: E(r) vs Distance</h3>
               <canvas id="sphereChart" height="260"></canvas>
-              <p class="help-text">Logarithmic plot showing 1/r² behavior outside the sphere.</p>
+              <p class="help-text">Logarithmic plot showing 1/r² inverse-square law outside the sphere. The orange marker indicates the current Gaussian surface position.</p>
             </div>
           </div>
         </section>
@@ -131,24 +131,24 @@
                 </label>
                 <label class="checkbox-label">
                   <input type="checkbox" id="cylinderShowField" class="cylinder-control" />
-                  <span>Show E-field vectors</span>
+                  <span>Show E-field vectors (from charge)</span>
                 </label>
                 <label class="checkbox-label">
                   <input type="checkbox" id="cylinderShowDA" class="cylinder-control" />
-                  <span>Show dA vectors</span>
+                  <span>Show dA vectors (on Gaussian)</span>
                 </label>
               </div>
               
               <div class="readout">
                 <div><span class="label">E(r) at Gaussian surface:</span> <span id="cylinderEVal" class="value">—</span></div>
               </div>
-              <p class="help-text">The long rod represents an infinite line charge. The shorter cylinder is the finite Gaussian surface.</p>
+              <p class="help-text">The long rod represents an infinite line charge. Orange E-field vectors radiate from the charged rod. Green dA vectors point outward from the finite Gaussian cylinder surface.</p>
             </div>
 
             <div class="card chart-card">
               <h3>Cylinder: E(r) vs Distance</h3>
               <canvas id="cylinderChart" height="260"></canvas>
-              <p class="help-text">Logarithmic plot showing 1/r behavior outside the line charge.</p>
+              <p class="help-text">Logarithmic plot showing 1/r inverse relationship outside the line charge. The orange marker indicates the current Gaussian surface position.</p>
             </div>
           </div>
         </section>

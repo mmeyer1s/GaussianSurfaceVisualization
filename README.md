@@ -135,16 +135,17 @@ This follows an inverse relationship with distance (not inverse-square).
 ### Sphere Visualization
 - **Red gradient**: Positive charge
 - **Blue gradient**: Negative charge
-- **Cyan dashed circle**: Gaussian surface
-- **Red/Blue field lines**: Electric field direction
-- **Animated dots**: Show field line flow direction
-- **Yellow indicator**: Shows radius of Gaussian surface
+- **Cyan/Green surface**: Gaussian surface (cyan when outside charge, green when inside)
+- **Orange E-field vectors**: Electric field vectors originating from the charged sphere surface
+- **Green dA vectors**: Area element vectors pointing outward from the Gaussian surface
+- **Enhanced graph**: Logarithmic plot with gradient fill showing 1/r² behavior with orange marker for current position
 
 ### Cylinder Visualization
-- **Cross-section view**: Looking along the cylinder axis
-- **Radial field lines**: Show perpendicular field direction
+- **3D cylindrical view**: Rotated to show radial field pattern
+- **Orange E-field vectors**: Electric field vectors radiating from the charged rod surface
+- **Green dA vectors**: Area element vectors pointing outward from the Gaussian cylinder surface
 - **Color coding**: Same as sphere (red for positive, blue for negative)
-- **Real-time calculations**: Display field strength based on position
+- **Enhanced graph**: Logarithmic plot with gradient fill showing 1/r behavior with orange marker for current position
 
 ## 🎛️ Interactive Controls
 
