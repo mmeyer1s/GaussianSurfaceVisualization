@@ -357,8 +357,15 @@ function initCylinderChart() {
   cylinderChart = createChart(ctx, 'Line Charge E(r)', '#06b6d4');
 }
 
-// Create chart helper
+// Create chart helper with enhanced styling
 function createChart(ctx, label, color) {
+  // Create gradient for fill
+  const canvas = ctx.canvas;
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, color.replace(')', ', 0.3)').replace('rgb', 'rgba'));
+  gradient.addColorStop(0.5, color.replace(')', ', 0.15)').replace('rgb', 'rgba'));
+  gradient.addColorStop(1, color.replace(')', ', 0.02)').replace('rgb', 'rgba'));
+  
   return new Chart(ctx, {
     type: 'line',
     data: {
@@ -368,40 +375,69 @@ function createChart(ctx, label, color) {
           label: label,
           data: [],
           borderColor: color,
-          backgroundColor: color.replace(')', ', 0.08)').replace('rgb', 'rgba'),
+          backgroundColor: gradient,
           pointRadius: 0,
-          borderWidth: 3,
-          tension: 0.4,
+          pointHoverRadius: 5,
+          pointHoverBorderWidth: 2,
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: color,
+          borderWidth: 3.5,
+          tension: 0.1,
           fill: true,
+          order: 2,
         },
         {
-          label: 'Current r',
+          label: 'Gaussian Surface Position',
           data: [],
           borderColor: '#f59e0b',
-          backgroundColor: '#f59e0b',
-          pointRadius: 7,
-          pointHoverRadius: 9,
-          pointBorderWidth: 2,
-          pointBorderColor: '#fff',
+          backgroundColor: '#fff',
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          pointBorderWidth: 3,
+          pointBorderColor: '#f59e0b',
+          pointBackgroundColor: '#fff',
+          pointStyle: 'circle',
           showLine: false,
+          order: 1,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      interaction: { mode: 'index', axis: 'x', intersect: false },
+      animation: {
+        duration: 300,
+        easing: 'easeInOutQuart'
+      },
       scales: {
         x: {
           type: 'logarithmic',
           title: {
             display: true,
-            text: 'Distance r (meters)',
+            text: 'Distance r (m)',
             color: '#1f2937',
-            font: { size: 13, weight: '600', family: 'Source Sans Pro' }
+            font: { size: 14, weight: '700', family: 'Source Sans Pro' },
+            padding: { top: 10 }
           },
-          grid: { color: 'rgba(0,0,0,0.05)', lineWidth: 1 },
-          ticks: { color: '#4b5563', font: { size: 11, family: 'Source Sans Pro' } }
+          grid: { 
+            color: 'rgba(0,0,0,0.06)', 
+            lineWidth: 1.5,
+            drawBorder: true,
+            borderWidth: 2,
+            borderColor: '#d1d5db'
+          },
+          ticks: { 
+            color: '#374151', 
+            font: { size: 12, weight: '600', family: 'Source Sans Pro' },
+            padding: 8,
+            maxRotation: 0
+          },
+          border: {
+            display: true,
+            width: 2,
+            color: '#9ca3af'
+          }
         },
         y: {
           type: 'logarithmic',
@@ -409,44 +445,77 @@ function createChart(ctx, label, color) {
             display: true,
             text: 'Electric Field E (N/C)',
             color: '#1f2937',
-            font: { size: 13, weight: '600', family: 'Source Sans Pro' }
+            font: { size: 14, weight: '700', family: 'Source Sans Pro' },
+            padding: { bottom: 10 }
           },
-          grid: { color: 'rgba(0,0,0,0.05)', lineWidth: 1 },
+          grid: { 
+            color: 'rgba(0,0,0,0.06)', 
+            lineWidth: 1.5,
+            drawBorder: true,
+            borderWidth: 2,
+            borderColor: '#d1d5db'
+          },
           ticks: {
-            color: '#4b5563',
-            font: { size: 11, family: 'Source Sans Pro' },
+            color: '#374151',
+            font: { size: 12, weight: '600', family: 'Source Sans Pro' },
+            padding: 8,
             callback: (value) => formatNumber(value)
+          },
+          border: {
+            display: true,
+            width: 2,
+            color: '#9ca3af'
           }
         },
       },
       plugins: {
         legend: {
+          display: true,
+          position: 'top',
+          align: 'end',
           labels: {
             color: '#1f2937',
-            font: { size: 12, weight: '600', family: 'Source Sans Pro' },
-            padding: 10,
+            font: { size: 13, weight: '700', family: 'Source Sans Pro' },
+            padding: 15,
             usePointStyle: true,
-            pointStyle: 'circle'
-          },
-          position: 'top'
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            generateLabels: (chart) => {
+              const datasets = chart.data.datasets;
+              return datasets.map((dataset, i) => ({
+                text: dataset.label,
+                fillStyle: i === 0 ? dataset.borderColor : dataset.pointBorderColor,
+                strokeStyle: i === 0 ? dataset.borderColor : dataset.pointBorderColor,
+                lineWidth: 2,
+                hidden: !chart.isDatasetVisible(i),
+                index: i,
+                pointStyle: i === 0 ? 'line' : 'circle'
+              }));
+            }
+          }
         },
         tooltip: {
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          titleColor: '#1f2937',
-          bodyColor: '#4b5563',
-          borderColor: '#e5e7eb',
-          borderWidth: 1,
-          padding: 10,
-          boxPadding: 5,
+          enabled: true,
+          backgroundColor: 'rgba(31, 41, 55, 0.95)',
+          titleColor: '#f3f4f6',
+          bodyColor: '#e5e7eb',
+          borderColor: '#6b7280',
+          borderWidth: 1.5,
+          padding: 12,
+          boxPadding: 6,
+          cornerRadius: 8,
+          titleFont: { family: 'Source Sans Pro', size: 13, weight: '700' },
+          bodyFont: { family: 'Source Sans Pro', size: 12, weight: '600' },
+          displayColors: true,
           usePointStyle: true,
-          font: { family: 'Source Sans Pro' },
           callbacks: {
             label: (context) => {
               const label = context.dataset.label || '';
               const value = formatNumber(context.parsed.y);
-              return `${label}: ${value} N/C`;
+              return `  ${label}: ${value} N/C`;
             },
-            title: (context) => `r = ${formatNumber(context[0].parsed.x)} m`
+            title: (context) => `Distance: ${formatNumber(context[0].parsed.x)} m`
           }
         },
       },
