@@ -249,21 +249,22 @@ function createCylinder(radius, length, color, opacity = 0.7) {
   return mesh;
 }
 
-// Create E-field vectors for sphere (magnitude scaled by field strength)
-function createSphereFieldVectors(radius, fieldStrength, numVectors = 12) {
+// Create E-field vectors for sphere (originating from charge surface, magnitude scaled by field strength)
+function createSphereFieldVectors(chargeRadius, gaussianRadius, fieldStrength, numVectors = 12) {
   const vectors = [];
-  const baseLength = radius * 0.25;
+  const baseLength = Math.max(gaussianRadius - chargeRadius, chargeRadius * 0.3);
   const scaleFactor = Math.min(Math.log10(Math.abs(fieldStrength) + 1) / 5, 2);
-  const arrowLength = baseLength * (0.5 + scaleFactor);
+  const arrowLength = baseLength * (0.5 + scaleFactor * 0.5);
   
   for (let i = 0; i < numVectors; i++) {
     const theta = (i / numVectors) * Math.PI * 2;
     for (let j = 0; j < numVectors / 2; j++) {
       const phi = (j / (numVectors / 2)) * Math.PI;
+      // Origin at charged object surface
       const origin = new THREE.Vector3(
-        radius * Math.sin(phi) * Math.cos(theta),
-        radius * Math.sin(phi) * Math.sin(theta),
-        radius * Math.cos(phi)
+        chargeRadius * Math.sin(phi) * Math.cos(theta),
+        chargeRadius * Math.sin(phi) * Math.sin(theta),
+        chargeRadius * Math.cos(phi)
       );
       const direction = origin.clone().normalize();
       const arrow = new THREE.ArrowHelper(direction, origin, arrowLength, 0xff6b00, arrowLength * 0.2, arrowLength * 0.15);
@@ -295,21 +296,21 @@ function createSphereDAvectors(radius, numVectors = 8) {
   return vectors;
 }
 
-// Create E-field vectors for cylinder (magnitude scaled, positioned correctly on rotated cylinder)
-function createCylinderFieldVectors(radius, length, fieldStrength, numCircles = 6, numPerCircle = 10) {
+// Create E-field vectors for cylinder (originating from charge surface, magnitude scaled)
+function createCylinderFieldVectors(chargeRadius, gaussianRadius, length, fieldStrength, numCircles = 6, numPerCircle = 10) {
   const vectors = [];
-  const baseLength = radius * 0.25;
+  const baseLength = Math.max(gaussianRadius - chargeRadius, chargeRadius * 0.3);
   const scaleFactor = Math.min(Math.log10(Math.abs(fieldStrength) + 1) / 5, 2);
-  const arrowLength = baseLength * (0.5 + scaleFactor);
+  const arrowLength = baseLength * (0.5 + scaleFactor * 0.5);
   
   for (let i = 0; i < numCircles; i++) {
     const x = -length / 2 + (i / (numCircles - 1)) * length; // x because rotated
     for (let j = 0; j < numPerCircle; j++) {
       const theta = (j / numPerCircle) * Math.PI * 2;
       // Cylinder is rotated 90° around Z, so it lies along X-axis
-      // Radial direction in YZ plane
-      const y = radius * Math.cos(theta);
-      const z = radius * Math.sin(theta);
+      // Origin at charged object surface
+      const y = chargeRadius * Math.cos(theta);
+      const z = chargeRadius * Math.sin(theta);
       const origin = new THREE.Vector3(x, y, z);
       const direction = new THREE.Vector3(0, Math.cos(theta), Math.sin(theta)).normalize();
       const arrow = new THREE.ArrowHelper(direction, origin, arrowLength, 0xff6b00, arrowLength * 0.2, arrowLength * 0.15);
@@ -485,9 +486,9 @@ function updateSphereViz() {
   const gaussianSphere = createSphere(r_m, gaussianColor, 0.35);
   sphereScene.addObject(gaussianSphere);
   
-  // E-field vectors with proper magnitude
+  // E-field vectors originating from charge surface
   if (showField && fieldAtSurface > 0) {
-    const vectors = createSphereFieldVectors(r_m, fieldAtSurface, 10);
+    const vectors = createSphereFieldVectors(R_m, r_m, fieldAtSurface, 10);
     vectors.forEach(v => sphereScene.addArrow(v));
   }
   
@@ -535,9 +536,9 @@ function updateCylinderViz() {
   const gaussianCylinder = createCylinder(r_m, L_m, gaussianColor, 0.35);
   cylinderScene.addObject(gaussianCylinder);
   
-  // E-field vectors with proper magnitude
+  // E-field vectors originating from charge surface
   if (showField && fieldAtSurface > 0) {
-    const vectors = createCylinderFieldVectors(r_m, L_m, fieldAtSurface, 6, 10);
+    const vectors = createCylinderFieldVectors(a_m, r_m, L_m, fieldAtSurface, 6, 10);
     vectors.forEach(v => cylinderScene.addArrow(v));
   }
   
