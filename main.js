@@ -1,7 +1,7 @@
-// Main application with Three.js for 3D (with WASD controls) and Chart.js for graphs
+// Main application with Three.js for 3D (with WASD controls) and Plotly for graphs
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import Chart from 'chart.js/auto';
+import Plotly from 'plotly.js-dist-min';
 
 // Physics constants
 const EPSILON_0 = 8.854e-12;
@@ -62,6 +62,7 @@ class Scene3D {
     this.resetCallback = onReset;
     this.defaultCameraPos = null;
     this.defaultTarget = null;
+    this.isActive = false; // Track if this scene is currently being controlled
     
     this.init();
   }
@@ -123,19 +124,42 @@ class Scene3D {
 
     // Keyboard controls
     this.setupKeyboardControls();
+    this.setupMouseTracking();
     this.animate();
   }
 
   setupKeyboardControls() {
     window.addEventListener('keydown', (e) => {
-      this.keys[e.key.toLowerCase()] = true;
+      if (this.isActive) {
+        this.keys[e.key.toLowerCase()] = true;
+      }
     });
     window.addEventListener('keyup', (e) => {
       this.keys[e.key.toLowerCase()] = false;
     });
   }
 
+  setupMouseTracking() {
+    // Track when mouse enters/leaves the canvas
+    this.container.addEventListener('mouseenter', () => {
+      this.isActive = true;
+    });
+    this.container.addEventListener('mouseleave', () => {
+      this.isActive = false;
+      // Clear all keys when leaving
+      this.keys = {};
+    });
+    
+    // Disable controls when not active
+    this.renderer.domElement.addEventListener('mousedown', (e) => {
+      this.isActive = true;
+    });
+  }
+
   updateCameraFromKeys() {
+    // Only update if this scene is active
+    if (!this.isActive) return;
+    
     const speed = 0.04; // Further reduced sensitivity
     const direction = new THREE.Vector3();
     const right = new THREE.Vector3();
@@ -343,184 +367,75 @@ function createCylinderDAvectors(radius, length, numCircles = 5, numPerCircle = 
 }
 
 let sphereScene, cylinderScene;
-let sphereChart, cylinderChart;
 
-// Initialize sphere chart
+// Initialize sphere chart with Plotly
 function initSphereChart() {
-  const ctx = document.getElementById('sphereChart').getContext('2d');
-  sphereChart = createChart(ctx, 'Sphere E(r)', '#3b82f6');
-}
-
-// Initialize cylinder chart
-function initCylinderChart() {
-  const ctx = document.getElementById('cylinderChart').getContext('2d');
-  cylinderChart = createChart(ctx, 'Line Charge E(r)', '#06b6d4');
-}
-
-// Create chart helper with enhanced styling
-function createChart(ctx, label, color) {
-  // Create gradient for fill
-  const canvas = ctx.canvas;
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, color.replace(')', ', 0.3)').replace('rgb', 'rgba'));
-  gradient.addColorStop(0.5, color.replace(')', ', 0.15)').replace('rgb', 'rgba'));
-  gradient.addColorStop(1, color.replace(')', ', 0.02)').replace('rgb', 'rgba'));
+  const layout = {
+    title: 'Sphere: E(r) vs Distance',
+    xaxis: {
+      title: 'Distance r (m)',
+      type: 'log',
+      gridcolor: '#e5e7eb',
+      tickformat: '.3f',
+    },
+    yaxis: {
+      title: 'Electric Field E (N/C)',
+      type: 'log',
+      gridcolor: '#e5e7eb',
+      tickformat: '.2f',
+    },
+    font: { family: 'Source Sans Pro', size: 12 },
+    plot_bgcolor: '#ffffff',
+    paper_bgcolor: '#f8f9fa',
+    margin: { l: 60, r: 30, t: 40, b: 50 },
+  };
   
-  return new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: label,
-          data: [],
-          borderColor: color,
-          backgroundColor: gradient,
-          pointRadius: 0,
-          pointHoverRadius: 5,
-          pointHoverBorderWidth: 2,
-          pointHoverBackgroundColor: '#fff',
-          pointHoverBorderColor: color,
-          borderWidth: 3.5,
-          tension: 0.1,
-          fill: true,
-          order: 2,
-        },
-        {
-          label: 'Gaussian Surface Position',
-          data: [],
-          borderColor: '#f59e0b',
-          backgroundColor: '#fff',
-          pointRadius: 8,
-          pointHoverRadius: 10,
-          pointBorderWidth: 3,
-          pointBorderColor: '#f59e0b',
-          pointBackgroundColor: '#fff',
-          pointStyle: 'circle',
-          showLine: false,
-          order: 1,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', axis: 'x', intersect: false },
-      animation: {
-        duration: 300,
-        easing: 'easeInOutQuart'
-      },
-      scales: {
-        x: {
-          type: 'logarithmic',
-          title: {
-            display: true,
-            text: 'Distance r (m)',
-            color: '#1f2937',
-            font: { size: 14, weight: '700', family: 'Source Sans Pro' },
-            padding: { top: 10 }
-          },
-          grid: { 
-            color: 'rgba(0,0,0,0.06)', 
-            lineWidth: 1.5,
-            drawBorder: true,
-            borderWidth: 2,
-            borderColor: '#d1d5db'
-          },
-          ticks: { 
-            color: '#374151', 
-            font: { size: 12, weight: '600', family: 'Source Sans Pro' },
-            padding: 8,
-            maxRotation: 0
-          },
-          border: {
-            display: true,
-            width: 2,
-            color: '#9ca3af'
-          }
-        },
-        y: {
-          type: 'logarithmic',
-          title: {
-            display: true,
-            text: 'Electric Field E (N/C)',
-            color: '#1f2937',
-            font: { size: 14, weight: '700', family: 'Source Sans Pro' },
-            padding: { bottom: 10 }
-          },
-          grid: { 
-            color: 'rgba(0,0,0,0.06)', 
-            lineWidth: 1.5,
-            drawBorder: true,
-            borderWidth: 2,
-            borderColor: '#d1d5db'
-          },
-          ticks: {
-            color: '#374151',
-            font: { size: 12, weight: '600', family: 'Source Sans Pro' },
-            padding: 8,
-            callback: (value) => formatNumber(value)
-          },
-          border: {
-            display: true,
-            width: 2,
-            color: '#9ca3af'
-          }
-        },
-      },
-      plugins: {
-        legend: {
-          display: true,
-          position: 'top',
-          align: 'end',
-          labels: {
-            color: '#1f2937',
-            font: { size: 13, weight: '700', family: 'Source Sans Pro' },
-            padding: 15,
-            usePointStyle: true,
-            pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            generateLabels: (chart) => {
-              const datasets = chart.data.datasets;
-              return datasets.map((dataset, i) => ({
-                text: dataset.label,
-                fillStyle: i === 0 ? dataset.borderColor : dataset.pointBorderColor,
-                strokeStyle: i === 0 ? dataset.borderColor : dataset.pointBorderColor,
-                lineWidth: 2,
-                hidden: !chart.isDatasetVisible(i),
-                index: i,
-                pointStyle: i === 0 ? 'line' : 'circle'
-              }));
-            }
-          }
-        },
-        tooltip: {
-          enabled: true,
-          backgroundColor: 'rgba(31, 41, 55, 0.95)',
-          titleColor: '#f3f4f6',
-          bodyColor: '#e5e7eb',
-          borderColor: '#6b7280',
-          borderWidth: 1.5,
-          padding: 12,
-          boxPadding: 6,
-          cornerRadius: 8,
-          titleFont: { family: 'Source Sans Pro', size: 13, weight: '700' },
-          bodyFont: { family: 'Source Sans Pro', size: 12, weight: '600' },
-          displayColors: true,
-          usePointStyle: true,
-          callbacks: {
-            label: (context) => {
-              const label = context.dataset.label || '';
-              const value = formatNumber(context.parsed.y);
-              return `  ${label}: ${value} N/C`;
-            },
-            title: (context) => `Distance: ${formatNumber(context[0].parsed.x)} m`
-          }
-        },
-      },
-    },
+  Plotly.newPlot('sphereChart', [], layout, {
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    modeBarButtonsToRemove: ['lasso2d', 'select2d']
   });
+}
+
+// Initialize cylinder chart with Plotly
+function initCylinderChart() {
+  const layout = {
+    title: 'Cylinder: E(r) vs Distance',
+    xaxis: {
+      title: 'Distance r (m)',
+      type: 'log',
+      gridcolor: '#e5e7eb',
+      tickformat: '.3f',
+    },
+    yaxis: {
+      title: 'Electric Field E (N/C)',
+      type: 'log',
+      gridcolor: '#e5e7eb',
+      tickformat: '.2f',
+    },
+    font: { family: 'Source Sans Pro', size: 12 },
+    plot_bgcolor: '#ffffff',
+    paper_bgcolor: '#f8f9fa',
+    margin: { l: 60, r: 30, t: 40, b: 50 },
+  };
+  
+  Plotly.newPlot('cylinderChart', [], layout, {
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    modeBarButtonsToRemove: ['lasso2d', 'select2d']
+  });
+}
+
+// Helper function to format numbers for display
+function formatAxisNumber(value) {
+  if (value === 0) return '0';
+  if (value >= 1000) return value.toFixed(0);
+  if (value >= 100) return value.toFixed(1);
+  if (value >= 1) return value.toFixed(2);
+  if (value >= 0.01) return value.toFixed(3);
+  return value.toFixed(4);
 }
 
 // Update sphere visualization
@@ -621,39 +536,78 @@ function updateCylinderViz() {
   updateCylinderChart(lambda_nC, a_cm, r_cm, L_m, isConductor);
 }
 
-// Update sphere chart
+// Update sphere chart with Plotly
 function updateSphereChart(Q_nC, R_cm, r_cm, isConductor) {
-  if (!sphereChart) return;
-  
   const Q_C = nanoCoulombToCoulomb(Q_nC);
   const R_m = cmToM(R_cm);
   const r_m = cmToM(r_cm);
   
-  const rMin = 1e-3;
-  const rMax = Math.max(R_m * 4, r_m * 1.5);
-  const points = 100;
+  // Fixed axis ranges - logarithmic spacing to show 1/r² clearly
+  const rMin = 0.001;  // 1mm (log scale can't start at 0)
+  const rMax = 0.2;    // 20cm (covers the slider range)
+  const points = 200;
   const rVals = Array.from({ length: points }, (_, i) => rMin * Math.pow(rMax / rMin, i / (points - 1)));
 
-  const data = rVals.map((r) => {
+  const xData = [];
+  const yData = [];
+  
+  rVals.forEach((r) => {
     let E;
     if (r < R_m) {
-      E = isConductor ? 1e-9 : E_sphere_insulator(Q_C, R_m, r);
+      E = isConductor ? 0.1 : Math.max(E_sphere_insulator(Q_C, R_m, r), 0.1);
     } else {
-      E = E_sphere_outside(Q_C, r);
+      E = Math.max(E_sphere_outside(Q_C, r), 0.1);
     }
-    return { x: r, y: Math.max(E, 1e-9) };
+    xData.push(r);
+    yData.push(E);
   });
 
-  const marker = [{
-    x: r_m,
-    y: r_m < R_m 
-      ? (isConductor ? 1e-9 : E_sphere_insulator(Q_C, R_m, r_m))
-      : E_sphere_outside(Q_C, r_m)
-  }];
+  // Calculate marker position
+  const markerE = r_m < R_m 
+    ? (isConductor ? 0.1 : Math.max(E_sphere_insulator(Q_C, R_m, r_m), 0.1))
+    : Math.max(E_sphere_outside(Q_C, r_m), 0.1);
 
-  sphereChart.data.datasets[0].data = data;
-  sphereChart.data.datasets[1].data = marker;
-  sphereChart.update('none');
+  const traces = [
+    {
+      x: xData,
+      y: yData,
+      type: 'scatter',
+      mode: 'lines',
+      name: 'Sphere E(r)',
+      line: { color: '#3b82f6', width: 3 },
+      hovertemplate: 'r: %{x:.4f} m<br>E: %{y:.2f} N/C<extra></extra>'
+    },
+    {
+      x: [r_m],
+      y: [markerE],
+      type: 'scatter',
+      mode: 'markers',
+      name: 'Gaussian Surface',
+      marker: { color: '#f59e0b', size: 12, line: { color: '#fff', width: 2 } },
+      hovertemplate: 'r: %{x:.4f} m<br>E: %{y:.2f} N/C<extra></extra>'
+    }
+  ];
+
+  Plotly.react('sphereChart', traces, {
+    title: 'Sphere: E(r) vs Distance',
+    xaxis: {
+      title: 'Distance r (m)',
+      type: 'log',
+      range: [Math.log10(rMin), Math.log10(rMax)],
+      gridcolor: '#e5e7eb',
+      tickformat: '.3f',
+    },
+    yaxis: {
+      title: 'Electric Field E (N/C)',
+      type: 'log',
+      gridcolor: '#e5e7eb',
+      tickformat: '.2f',
+    },
+    font: { family: 'Source Sans Pro', size: 12 },
+    plot_bgcolor: '#ffffff',
+    paper_bgcolor: '#f8f9fa',
+    margin: { l: 60, r: 30, t: 40, b: 50 },
+  });
 }
 
 // Update cylinder chart
@@ -664,30 +618,37 @@ function updateCylinderChart(lambda_nC, a_cm, r_cm, L_m, isConductor) {
   const a_m = cmToM(a_cm);
   const r_m = cmToM(r_cm);
   
-  const rMin = 1e-3;
-  const rMax = Math.max(a_m * 4, r_m * 1.5);
-  const points = 100;
+  // Fixed axis ranges - logarithmic spacing to show 1/r clearly
+  const rMin = 0.001;  // 1mm (log scale can't start at 0)
+  const rMax = 0.3;    // 30cm (covers the slider range)
+  const points = 200;
   const rVals = Array.from({ length: points }, (_, i) => rMin * Math.pow(rMax / rMin, i / (points - 1)));
 
   const data = rVals.map((r) => {
     let E;
     if (r < a_m) {
-      E = isConductor ? 1e-9 : E_cylinder_insulator(lambda_Cm, a_m, r);
+      E = isConductor ? 0.1 : Math.max(E_cylinder_insulator(lambda_Cm, a_m, r), 0.1);
     } else {
-      E = E_cylinder_outside(lambda_Cm, r);
+      E = Math.max(E_cylinder_outside(lambda_Cm, r), 0.1);
     }
-    return { x: r, y: Math.max(E, 1e-9) };
+    return { x: r, y: E };
   });
 
   const marker = [{
     x: r_m,
     y: r_m < a_m 
-      ? (isConductor ? 1e-9 : E_cylinder_insulator(lambda_Cm, a_m, r_m))
-      : E_cylinder_outside(lambda_Cm, r_m)
+      ? (isConductor ? 0.1 : Math.max(E_cylinder_insulator(lambda_Cm, a_m, r_m), 0.1))
+      : Math.max(E_cylinder_outside(lambda_Cm, r_m), 0.1)
   }];
 
   cylinderChart.data.datasets[0].data = data;
   cylinderChart.data.datasets[1].data = marker;
+  
+  // Set fixed axis limits
+  cylinderChart.options.scales.x.min = rMin;
+  cylinderChart.options.scales.x.max = rMax;
+  cylinderChart.options.scales.y.min = 0.1;
+  
   cylinderChart.update('none');
 }
 

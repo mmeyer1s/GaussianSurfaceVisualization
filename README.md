@@ -113,22 +113,32 @@ where:
 - `ε₀` = 8.854 × 10⁻¹² C²/(N·m²) is the permittivity of free space
 
 ### Charged Sphere
-For a uniformly charged sphere with total charge Q, the electric field at distance r from the center (outside the sphere):
 
-```
-E = Q / (4πε₀r²)
-```
+**Conducting Sphere:**
+- **Inside (r < R)**: `E = 0` (all charge resides on surface)
+- **Outside (r ≥ R)**: `E = kQ/r² = Q/(4πε₀r²)` (inverse-square law)
+- **Discontinuous at surface**: Sharp jump from 0 to `kQ/R²`
 
-This follows an inverse-square law with distance.
+**Insulating Sphere (uniformly charged volume):**
+- **Inside (r < R)**: `E = kQr/R³ = Qr/(4πε₀R³)` (linear increase from center)
+- **Outside (r ≥ R)**: `E = kQ/r² = Q/(4πε₀r²)` (inverse-square law)
+- **Continuous at surface**: Both formulas give `E = kQ/R²` at r = R
 
 ### Charged Cylinder
-For an infinitely long cylinder with linear charge density λ (charge per unit length), the electric field at distance r from the axis:
 
-```
-E = λ / (2πε₀r)
-```
+**Conducting Cylinder:**
+- **Inside (r < a)**: `E = 0` (all charge resides on surface)
+- **Outside (r ≥ a)**: `E = λ/(2πε₀r)` (inverse relationship)
+- **Discontinuous at surface**: Sharp jump from 0 to `λ/(2πε₀a)`
 
-This follows an inverse relationship with distance (not inverse-square).
+**Insulating Cylinder (uniformly charged volume):**
+- **Inside (r < a)**: `E = λr/(2πε₀a²)` (linear increase from axis)
+- **Outside (r ≥ a)**: `E = λ/(2πε₀r)` (inverse relationship)
+- **Continuous at surface**: Both formulas give `E = λ/(2πε₀a)` at r = a
+
+**Key Differences:**
+- **Conductor**: E = 0 inside, discontinuous jump at surface
+- **Insulator**: E increases linearly inside, smooth continuous transition at surface
 
 ## 🎨 Visualization Details
 
@@ -138,14 +148,22 @@ This follows an inverse relationship with distance (not inverse-square).
 - **Cyan/Green surface**: Gaussian surface (cyan when outside charge, green when inside)
 - **Orange E-field vectors**: Electric field vectors originating from the charged sphere surface
 - **Green dA vectors**: Area element vectors pointing outward from the Gaussian surface
-- **Enhanced graph**: Logarithmic plot with gradient fill showing 1/r² behavior with orange marker for current position
+- **Enhanced graph**: Logarithmic plot with gradient fill and decimal notation showing:
+  - **Conductor mode**: Flat line near zero inside sphere (r < R), then sharp jump to steep 1/r² decrease outside
+  - **Insulator mode**: Linear increase from center to surface (r < R), then steep 1/r² decrease outside (appears as straight line on log-log scale)
+  - **Orange marker**: Current Gaussian surface position
+  - **Axes**: Log scale with decimal notation (e.g., 0.050 m, not 5×10⁻² m) for clarity
 
 ### Cylinder Visualization
 - **3D cylindrical view**: Rotated to show radial field pattern
 - **Orange E-field vectors**: Electric field vectors radiating from the charged rod surface
 - **Green dA vectors**: Area element vectors pointing outward from the Gaussian cylinder surface
 - **Color coding**: Same as sphere (red for positive, blue for negative)
-- **Enhanced graph**: Logarithmic plot with gradient fill showing 1/r behavior with orange marker for current position
+- **Enhanced graph**: Logarithmic plot with gradient fill and decimal notation showing:
+  - **Conductor mode**: Flat line near zero inside cylinder (r < a), then sharp jump to 1/r decrease outside (appears as straight line on log-log scale)
+  - **Insulator mode**: Linear increase from axis to surface (r < a), then 1/r decrease outside
+  - **Orange marker**: Current Gaussian surface position
+  - **Axes**: Log scale with decimal notation (e.g., 0.050 m, not 5×10⁻² m) for clarity
 
 ## 🎛️ Interactive Controls
 
@@ -153,94 +171,107 @@ This follows an inverse relationship with distance (not inverse-square).
 | Control | Range | Description |
 |---------|-------|-------------|
 | Charge (Q) | -10 to 10 nC | Total charge on the sphere |
-| Sphere Radius (r) | 1 to 5 cm | Physical radius of the charged sphere |
-| Gaussian Surface Radius (R) | 1 to 10 cm | Radius where field is calculated |
-| Animation Speed | Paused to Fast | Controls field line animation |
+| Sphere Radius (r) | 1 to 10 cm | Physical radius of the charged sphere |
+| Gaussian Surface Radius (R) | 0.5 to 20 cm | Radius where field is calculated |
+| Conductor Toggle | Checkbox | Enable/disable conductor mode (E=0 inside) |
+| Show E-field | Checkbox | Display electric field vectors from charge |
+| Show dA | Checkbox | Display area element vectors on Gaussian surface |
 
 ### Cylinder Section
 | Control | Range | Description |
 |---------|-------|-------------|
 | Linear Charge Density (λ) | -20 to 20 nC/m | Charge per unit length |
-| Cylinder Radius (r) | 1 to 5 cm | Physical radius of the cylinder |
-| Gaussian Surface Radius (R) | 1 to 10 cm | Radius where field is calculated |
-| Gaussian Surface Length (L) | 0.5 to 3 m | Length of cylindrical surface |
+| Cylinder Radius (r) | 1 to 10 cm | Physical radius of the cylinder |
+| Gaussian Surface Radius (R) | 0.5 to 30 cm | Radius where field is calculated |
+| Gaussian Surface Length (L) | 0.2 to 3 m | Length of cylindrical surface |
+| Conductor Toggle | Checkbox | Enable/disable conductor mode (E=0 inside) |
+| Show E-field | Checkbox | Display electric field vectors from charge |
+| Show dA | Checkbox | Display area element vectors on Gaussian surface |
 
 ## 💻 Code Architecture
 
 ### JavaScript Structure (`main.js`)
 
 #### Main Module
-- **Entry point**: Initializes Plotly.js 3D plots and Chart.js graph
+- **Entry point**: Initializes Three.js 3D scenes and Chart.js graphs
 - **Event binding**: Connects sliders to update functions
 - **Responsive**: Handles window resize events
 
-#### 3D Visualization (Plotly.js)
-- `generateSphereMesh()`: Creates sphere surfaces for charged object and Gaussian surface
-- `generateCylinderMesh()`: Creates cylinder surfaces
+#### 3D Visualization (Three.js)
+- `Scene3D`: Main class managing Three.js scenes with OrbitControls
+- `createSphere()`: Creates sphere meshes for charged object and Gaussian surface
+- `createCylinder()`: Creates cylinder meshes
+- `createSphereFieldVectors()`: Generates E-field vectors originating from sphere surface
+- `createSphereDAvectors()`: Generates dA vectors on Gaussian sphere surface
+- `createCylinderFieldVectors()`: Generates E-field vectors originating from cylinder surface
+- `createCylinderDAvectors()`: Generates dA vectors on Gaussian cylinder surface
 - `updateSphereViz()`: Updates sphere 3D plot with new parameters
 - `updateCylinderViz()`: Updates cylinder 3D plot with new parameters
-- Interactive camera controls: drag to rotate, scroll to zoom
+- Interactive camera controls: WASD/QE keys, drag to rotate, scroll to zoom
 
 #### Physics Calculations
 - Sphere outside: `E = kQ/r²` ; inside conductor: `E = 0`
+- Sphere insulator: `E = kQr/R³` (inside)
 - Cylinder outside: `E = λ/(2π ε₀ r)` ; inside conductor: `E = 0`
+- Cylinder insulator: `E = λr/(2π ε₀ a²)` (inside)
 - Unit conversions: nC→C, cm→m
 
 #### Chart (Chart.js)
 - Logarithmic x and y axes to show behavior across orders of magnitude
-- Live markers show current Gaussian surface positions
-- Color-coded: sphere (blue), cylinder (cyan), markers (yellow/green)
+- Gradient fill backgrounds for visual appeal
+- Live markers (orange circles) show current Gaussian surface positions
+- Color-coded: sphere (blue), cylinder (cyan), markers (orange)
+- Enhanced tooltips and legends with custom styling
 
 ### CSS Organization
 
 #### Layout System
-- **CSS Grid & Flexbox**: Responsive layout for all screen sizes
-- **Bootstrap integration**: Uses Bootstrap's grid system and components
-- **Custom components**: Concept cards, formula boxes, calculation displays
+- **CSS Grid**: Responsive 3-column layout for visualization, controls, and charts
+- **Harvard-Westlake styling**: Matches LearnHW Admin design system
+- **Custom components**: Enhanced chart cards with hover effects
 
 #### Visual Design
-- **Color scheme**: Professional blue/purple gradient theme
-- **Typography**: Clear hierarchy with multiple font sizes and weights
+- **Color scheme**: Professional Harvard-Westlake color palette
+- **Typography**: Source Sans Pro font family
 - **Spacing**: Consistent padding and margins throughout
 - **Shadows**: Layered shadows for depth and hierarchy
 
 #### Animations
-- **Keyframe animations**: Fade-in, bounce, and slide effects
 - **Transitions**: Smooth hover and interaction feedback
-- **Canvas animations**: Continuous animation loops using requestAnimationFrame
+- **3D animations**: Continuous rendering using requestAnimationFrame
+- **Chart animations**: Smooth easing for data updates
 
 ## 🔧 Customization
 
 ### Adjusting Physics Constants
-Edit the constants at the top of `script.js`:
+Edit the constants at the top of `main.js`:
 ```javascript
 const EPSILON_0 = 8.854e-12; // Permittivity of free space
-const K = 8.99e9;            // Coulomb's constant
+const K = 1 / (4 * Math.PI * EPSILON_0); // Coulomb's constant
 ```
 
 ### Modifying Visual Appearance
 Edit CSS variables in `styles.css`:
 ```css
 :root {
-    --primary-color: #2563eb;
-    --secondary-color: #7c3aed;
-    --success-color: #10b981;
+    --hw-red: #c8102e;
+    --hw-gold: #f0b323;
     /* ... more variables ... */
 }
 ```
 
-### Canvas Dimensions
-Adjust canvas size in the respective initialization functions:
+### Vector Appearance
+Adjust vector creation in the respective functions:
 ```javascript
-canvas.width = 800;
-canvas.height = 600;
+// E-field vector color: 0xff6b00 (orange)
+// dA vector color: 0x10b981 (green)
 ```
 
 ### Adding New Visualizations
 To add a new geometry (e.g., infinite plane):
 1. Add HTML section with canvas and controls in `index.html`
-2. Create initialization function in `script.js`
-3. Implement calculation and rendering functions
+2. Create Scene3D instance in `main.js`
+3. Implement vector generation and update functions
 4. Add styling in `styles.css`
 
 ## 🎓 Educational Use
@@ -259,6 +290,7 @@ After using this tool, students should be able to:
 4. Calculate electric fields for symmetric charge distributions
 5. Understand how field strength varies with distance
 6. Visualize the relationship between charge, field, and flux
+7. Distinguish between E-field vectors (from charge) and dA vectors (on Gaussian surface)
 
 ## 🔌 Integration with LearnHW Admin
 
@@ -268,7 +300,19 @@ After using this tool, students should be able to:
 
 ## 🧭 Developer Notes
 
-- **Plotly.js 3D**: Provides CAD-like camera controls (drag to rotate, scroll to zoom, right-drag to pan)
+### Recent Updates (Latest)
+- **Vector visualization fix**: E-field vectors now correctly originate from the charged object surface (not the Gaussian surface)
+- **dA vectors**: Remain on the Gaussian surface as area elements
+- **Graph overhaul**: Enhanced charts with:
+  - Gradient fill backgrounds
+  - Better colors and borders
+  - Improved legends and tooltips
+  - Professional styling matching Harvard-Westlake design
+  - Orange circular markers for Gaussian surface position
+  - Smoother animations
+
+### Technical Details
+- **Three.js 3D**: Provides CAD-like camera controls (drag to rotate, scroll to zoom, WASD for movement)
 - **Chart.js**: Uses log-scale for both x and y axes to show field behavior across orders of magnitude
 - **Physics**: Models assume perfect conductors (E = 0 inside). Can extend for dielectrics or insulators.
 - **Vite**: Fast HMR (Hot Module Replacement) during development, optimized builds for production
@@ -279,6 +323,7 @@ After using this tool, students should be able to:
 - **During class**: Use the tool to demonstrate concepts during lecture
 - **Practice problems**: Students can verify calculations using the tool
 - **Conceptual questions**: Ask students to predict what happens when parameters change
+- **Vector understanding**: Toggle vectors on/off to help students distinguish E-field vs dA
 
 ## 🐛 Troubleshooting
 
