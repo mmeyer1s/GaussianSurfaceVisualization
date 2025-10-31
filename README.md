@@ -34,8 +34,8 @@ This project provides an intuitive, visual way to understand how Gaussian surfac
 - **CSS3**: Custom styling with CSS Grid, Flexbox (LearnHW Admin matched)
 - **JavaScript (ES6+)**: Interactive logic and calculations
 - **Vite**: Modern build tool and dev server
-- **Plotly.js**: Interactive 3D visualizations with camera controls
-- **Chart.js**: 2D charting for E-field vs distance plots
+- **Three.js**: 3D visualizations with OrbitControls for camera manipulation
+- **Chart.js**: Enhanced 2D charting for E-field vs distance plots with gradient fills
 
 ## 📁 File Structure
 
@@ -43,9 +43,9 @@ This project provides an intuitive, visual way to understand how Gaussian surfac
 GaussianSurfaceVisualization/
 │
 ├── index.html          # Widget page hosting 3D visualizations, controls, and chart
-├── styles.css          # LearnHW Admin matched styles
-├── main.js             # Main application logic with Plotly.js 3D and Chart.js
-├── package.json        # npm dependencies (Plotly.js, Chart.js, Vite)
+├── styles.css          # LearnHW Admin matched styles with enhanced chart styling
+├── main.js             # Main application logic with Three.js 3D and Chart.js
+├── package.json        # npm dependencies (Three.js, Chart.js, Vite)
 ├── vite.config.js      # Vite configuration
 └── README.md           # Project documentation (this file)
 ```
